@@ -108,11 +108,11 @@ y_offset = (grid.shape[0]*coll_cell_side)/2
 x_s=[]
 y_s=[]
 
-#Right to us
+# In front of us: grid row 30 is y = 10, x from -5 to 4
 for i in range(0,10):
-  grid[25][i+15] = 1
-  x_s.append(15)
-  y_s.append(i+15-20)
+  grid[30][i+15] = 1
+  x_s.append(i+15-20)
+  y_s.append(10)
 plt.plot(x_s,y_s, "-r")
 grid[20][20] = 0
 #grid
@@ -120,11 +120,11 @@ grid[20][20] = 0
 x_s=[]
 y_s=[]
 
-#Left to us.
+# Behind us: grid row 15 is y = -5, x from -5 to 4
 for i in range(0,10):
   grid[15][i+15] = 1
-  x_s.append(-5)
-  y_s.append((i+15-20))
+  x_s.append(i+15-20)
+  y_s.append(-5)
 plt.plot(x_s,y_s,"-r")
 grid[20][20] = 0
 grid
@@ -132,11 +132,11 @@ grid
 x_s=[]
 y_s=[]
 
-# #back to us
+# Left of us: grid column 15 is x = -5, y from -5 to 4
 for i in range(0,10):
   grid[i+15][15] = 1
-  x_s.append(i+15-20)
-  y_s.append(5)
+  x_s.append(-5)
+  y_s.append(i+15-20)
 plt.plot(x_s,y_s, "-r")
 grid[20][20] = 0
 # grid
@@ -196,7 +196,7 @@ def heuristic(x,y,goal):
 
 def theta_to_stack_number(theta):
   new = (theta+2*np.pi)%(2*np.pi)
-  stack_number = round(new*NUM_THETA_CELLS/2*np.pi)%NUM_THETA_CELLS
+  stack_number = round(new*NUM_THETA_CELLS/(2*np.pi))%NUM_THETA_CELLS
   return int(stack_number)
 
 def normalize(theta):
@@ -218,11 +218,9 @@ def rotation(w,t):
     
 
 def transformation(w, x, y,t):
-    p = np.zeros_like(w)
-    for i in range(p.shape[0]):
-        p[i][0:2] = w[i][0:2]+[x,y]
-        
-    return rotation(p,(t-np.pi/2))
+    # Rotate the footprint about the car's own centre, then move it to (x, y).
+    p = rotation(w,(t-np.pi/2))
+    return p + np.array([x,y])
     
 
 def get_grid_coordinates(x, y):

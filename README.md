@@ -1,5 +1,7 @@
 <p align="center"><img src="assets/banner.svg" width="100%" alt="Path Planning for Autonomous Vehicles: Drivable paths for a car-like robot: Hybrid A*, RRT*, Dubins"></p>
 
+<p align="center"><a href="https://github.com/sharathsrini/Path-Planning-For-Autonomous-Vehicles/actions/workflows/run.yml"><img src="https://github.com/sharathsrini/Path-Planning-For-Autonomous-Vehicles/actions/workflows/run.yml/badge.svg" alt="Run the Hybrid A* planner"></a></p>
+
 Plain A* finds the shortest path on a grid, but a car cannot follow it: it cannot turn on the spot and its steering has limits. This repo plans paths a car can actually drive. The main planner is a **Hybrid A\*** that expands the search with short arcs at different steering angles, so every branch it explores is already drivable.
 
 ### How the hybrid A* planner works
@@ -42,6 +44,18 @@ Every scenario in [`results/`](results) has three plots: the path, the steering 
 | [`Hybrid_Astar_Cart.ipynb`](Hybrid_Astar_Cart.ipynb), [`heuristic.ipynb`](heuristic.ipynb) | Notebooks used to tune the planner and its heuristic |
 
 Screen recordings of the planner running are in the root (`path.mp4`, `local.mkv`, `Global.mkv`).
+
+### Rerun on every push
+
+GitHub Actions runs [`Sharath/local_planner.py`](Sharath/local_planner.py) headless with [`ci/run_planner.py`](ci/run_planner.py) and checks every pose on the returned path against the occupancy grid with the car's full footprint, using its own footprint code rather than the planner's.
+
+<table>
+<tr><td width="70%" align="center"><img src="ci-results/hybrid_astar.png" width="100%" alt="Hybrid A* path around the walls"><br><sub>Latest run: the car swings round the left end of the wall ahead, with no part of its footprint touching a wall</sub></td></tr>
+</table>
+
+The run fails if any footprint point lands in a wall. Latest numbers: [`ci-results/summary.md`](ci-results/summary.md).
+
+That check found two bugs that are now fixed. The footprint was turned about the map origin instead of the car's centre, so the collision check looked in the wrong place and the old path ran through the wall. The heading bins divided by 2 and multiplied by π instead of dividing by 2π. The walls were also drawn in different places from where the grid had them. With the footprint fixed, the car can't clear a wall 5 m ahead at its turning radius, so that wall now sits 10 m ahead.
 
 ### Run it
 
