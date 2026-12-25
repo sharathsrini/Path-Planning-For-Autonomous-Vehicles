@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pathplanning"
+version = "0.1.0"
+description = "Small, tested planners for paths a car can drive: Hybrid A*, RRT*, Dubins, lane changes, splines and pure pursuit"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+authors = [{ name = "Sharath Srinivasan" }]
+dependencies = ["numpy>=2.0", "scipy>=1.11"]
+
+[project.optional-dependencies]
+dev = ["pytest", "shapely", "matplotlib"]
+
+[project.urls]
+Source = "https://github.com/sharathsrini/Path-Planning-For-Autonomous-Vehicles"
+Playground = "https://sharathsrini.github.io/tow-train/"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 120

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Park the tow train</title>
+<meta name="description" content="Drive a truck with three trailers to the dock, then let a planner do the same job. Or check how many trailers fit your aisle.">
+<meta name="theme-color" content="#0b0e13">
+<link rel="canonical" href="https://sharathsrini.github.io/tow-train/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Park the tow train">
+<meta property="og:description" content="Drive a truck with three trailers to the dock, then let a planner do the same job. Or check how many trailers fit your aisle.">
+<meta property="og:url" content="https://sharathsrini.github.io/tow-train/">
+<meta property="og:image" content="https://sharathsrini.github.io/tow-train/preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="A truck and three trailers turning between warehouse racks, seen from above">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2311161e'/%3E%3Crect x='4' y='12' width='9' height='8' rx='2' fill='%236ea0ff'/%3E%3Crect x='15' y='12' width='6' height='8' rx='1' fill='%23f1f3f7'/%3E%3Crect x='23' y='12' width='6' height='8' rx='1' fill='%23f1f3f7'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Nunito+Sans:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<main>
+  <section class="stage">
+    <canvas id="view" tabindex="0" aria-label="Warehouse floor seen from above. Arrow keys drive the truck."></canvas>
+    <p id="say" aria-live="polite">Loading the warehouse…</p>
+  </section>
+
+  <aside class="panel">
+    <h1>Park the tow train</h1>
+    <div class="tabs">
+      <button type="button" id="tab-drive" aria-pressed="true">Drive it</button>
+      <button type="button" id="tab-fit" aria-pressed="false">Will it fit?</button>
+    </div>
+
+    <div id="pane-drive">
+      <p>Get the truck and all three trailers into the <b class="green">green bay</b>. <b>Hold on the floor</b> and the truck drives to your finger. Or use the <kbd>↑</kbd> <kbd>←</kbd> <kbd>→</kbd> keys, and <kbd>↓</kbd> to back up.</p>
+      <button type="button" id="planner" class="main">Let the planner drive</button>
+      <div class="row">
+        <button type="button" id="back">Back up 2 m</button>
+        <button type="button" id="reset">Start again</button>
+      </div>
+      <table>
+        <thead><tr><th scope="col"><span class="hidden">Measure</span></th><th scope="col"><i class="dot white"></i>You</th><th scope="col"><i class="dot blue"></i>Planner</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Time</th><td id="u-time">–</td><td id="p-time">–</td></tr>
+          <tr><th scope="row">Distance</th><td id="u-dist">–</td><td id="p-dist">–</td></tr>
+          <tr><th scope="row">Closest gap</th><td id="u-gap">–</td><td id="p-gap">–</td></tr>
+          <tr><th scope="row">Touches</th><td id="u-hits">–</td><td id="p-hits">–</td></tr>
+        </tbody>
+      </table>
+      <p class="quiet">Each trailer turns tighter than the one in front, so the last one cuts the corner most. The planner drives forwards only, at your top speed, and checks every body on the way.</p>
+    </div>
+
+    <div id="pane-fit" hidden>
+      <p id="answer" class="answer" aria-live="polite">Measuring…</p>
+      <label for="width">Aisle width <output id="width-out"></output></label>
+      <input type="range" id="width" min="1.5" max="5" step="0.05" value="2.8">
+      <div class="label" id="count-label">Trailers</div>
+      <div class="counts" role="group" aria-labelledby="count-label">
+        <button type="button" data-count="1">1</button><button type="button" data-count="2">2</button><button type="button" data-count="3">3</button><button type="button" data-count="4">4</button><button type="button" data-count="5">5</button>
+      </div>
+      <label for="trailer">Trailer length, hitch to axle <output id="trailer-out"></output></label>
+      <input type="range" id="trailer" min="1" max="2.5" step="0.1" value="1.5">
+      <label for="hitch">Hitch length, axle to next hitch <output id="hitch-out"></output></label>
+      <input type="range" id="hitch" min="0.3" max="1.2" step="0.1" value="0.4">
+      <h2>Narrowest aisle that works</h2>
+      <ol id="bars"></ol>
+      <p class="warn"><b>A planning aid, not a safety check.</b> It assumes dry floors, exact steering and 4 cm of clearance. Measure and test with the real train.</p>
+      <p class="quiet">The test is one right-angle turn between two aisles of the same width, with a wall on the outside. The truck and trailers are 0.8 m wide. The made-up truck turns no tighter than 1.43 m at its rear axle. The answer is where this planner stops finding a route; a slower search can sometimes squeeze through a little less.</p>
+    </div>
+
+    <p class="quiet foot"><a href="https://github.com/sharathsrini/Path-Planning-For-Autonomous-Vehicles">Code, tests and where it breaks</a></p>
+  </aside>
+</main>
+<noscript>This page needs JavaScript.</noscript>
+</body>
+</html>
