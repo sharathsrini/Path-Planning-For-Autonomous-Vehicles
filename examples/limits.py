@@ -275,11 +275,12 @@ def render(data):
     out5 = [case["slip out, up to 5%", n] for n in COUNTS]
     in5 = [case["slip in, up to 5%", n] for n in COUNTS]
     plan0 = [case["as planned", n] for n in COUNTS]
+    worst = max(o[0] for o in out5)
     better = sum(o[1] > p[1] for o, p in zip(out5, plan0))
     add("**What I did not expect.** I thought any sideways slip would hurt. Slip of up to 5% "
         f"towards the outside of the turn made the median gap larger for {better} of "
-        f"{len(COUNTS)} trailer counts, and touched in at most {max(o[0] for o in out5):.1f}% of "
-        "runs. The tight spot is the rack on the inside, and this slip moves the trailers away "
+        f"{len(COUNTS)} trailer counts, and {'no run touched a rack' if worst == 0 else f'at most {worst:.1f}% of runs touched a rack'}. "
+        "The tight spot is the rack on the inside, and this slip moves the trailers away "
         "from it. The same slip towards the inside, as on a sloping floor, touches in "
         f"{min(i[0] for i in in5):.0f}% to {max(i[0] for i in in5):.0f}% of runs.")
     gaps = [(n, d[n]["corner"]) for n in COUNTS if d[n]["corner"]["gaps"]]
