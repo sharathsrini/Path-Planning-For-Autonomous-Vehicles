@@ -1,21 +1,12 @@
-"""Dubins paths against the repo's older module, brute force and their own endpoint."""
-import importlib.util
+"""The tow train's Dubins paths against the package's, brute force and their own endpoint."""
 import math
 import random
-import warnings
-from pathlib import Path
 
 import numpy as np
 import pytest
 
+from pathplanning import dubins
 from Sharath.tow_train import Train, core, route_states
-
-with warnings.catch_warnings():
-    warnings.simplefilter("ignore", SyntaxWarning)  # it compares strings with "is"
-    spec = importlib.util.spec_from_file_location(
-        "old_dubins", Path(__file__).resolve().parents[1] / "Sharath" / "dubins_path.py")
-    old = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(old)
 
 RADIUS = 1.43
 
@@ -37,14 +28,11 @@ def test_ends_where_it_should():
         assert core.wrap(end[2] - p[5]) == pytest.approx(0, abs=1e-6)
 
 
-def test_same_length_as_the_existing_module():
+def test_same_length_as_the_package():
+    """Two solutions written separately: this one from formulas, that one from circles and tangents."""
     word = np.zeros(6)
-    for x0, y0, t0, x1, y1, t1 in problems(500, 2):
-        ex, ey = x1 - x0, y1 - y0
-        *_, cost = old.dubins_path_planning_from_origin(
-            math.cos(t0) * ex + math.sin(t0) * ey, -math.sin(t0) * ex + math.cos(t0) * ey,
-            t1 - t0, RADIUS)
-        assert core.dubins(x0, y0, t0, x1, y1, t1, RADIUS, word) == pytest.approx(cost * RADIUS, abs=1e-6)
+    for p in problems(500, 2):
+        assert core.dubins(*p, RADIUS, word) == pytest.approx(dubins(p[:3], p[3:], RADIUS).length, abs=1e-6)
 
 
 def test_brute_force_never_finds_anything_shorter():

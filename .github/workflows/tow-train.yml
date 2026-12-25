@@ -1,4 +1,4 @@
-name: Tow train
+name: Tests
 
 on:
   push:
@@ -26,8 +26,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: pip install -r ci/requirements-tow-train.txt
+      - run: pip install -r ci/requirements-tow-train.txt -e .
       - run: python -m pytest tests --durations=10
+      - run: python examples/scenes.py
+      - run: python ci/break_it.py
 
   page:
     runs-on: ubuntu-24.04

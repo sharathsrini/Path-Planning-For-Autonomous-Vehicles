@@ -296,7 +296,7 @@ def dubins(x0, y0, t0, x1, y1, t1, radius, out):
     """Shortest forward path with a turning radius. Returns its length.
 
     out = [turn1, len1, turn2, len2, turn3, len3], turn in {+1 left, 0, -1 right}
-    and lengths in metres. Same six words as Sharath/dubins_path.py.
+    and lengths in metres. Same six words as src/pathplanning/dubins.py.
     """
     dx = x1 - x0
     dy = y1 - y0
