@@ -1,3 +1,55 @@
+<p align="center"><a href="https://sharathsrini.github.io/tow-train/"><img src="assets/tow_train.gif" width="100%" alt="A white tow train driven by hand clips two racks, then a blue one driven by the planner does the same job without touching"></a></p>
+
+**[Park the tow train](https://sharathsrini.github.io/tow-train/)**: drive a truck with three trailers to the dock, then let the planner do the same job. White is a hand-driven attempt, blue is the planner. The second tab, **Will it fit?**, answers a real question: how many trailers can this truck pull through my aisle?
+
+It is a planning aid, not a safety check. Every truck, trailer and floor here is made up.
+
+### Where it breaks
+
+Everything in this section comes from [`examples/limits.py`](examples/limits.py). A test fails if the two disagree.
+
+<!-- limits:begin -->
+<!-- limits:end -->
+
+**What it leaves out.** The truck only drives forwards. Steering can jump by up to 20° between steps, and more where the final curve begins, so a real truck would have to slow down there. Loads, speed, tyre scrub and people are not modelled.
+
+### How the tow-train planner works
+
+It is the Hybrid A\* below, with trailers added. The code is in [`Sharath/tow_train/`](Sharath/tow_train), next to the planner it extends.
+
+- **State.** The old planner searched over (x, y, heading). This one also carries the heading of every trailer. Trailer `i` hangs on a hitch `a` behind the axle in front, with its own axle `L` behind that hitch:
+
+  ```
+  Δ  = θ[i−1] − θ[i]
+  ω[i] = (v[i−1] · sin Δ − a[i−1] · ω[i−1] · cos Δ) / L[i]
+  v[i] =  v[i−1] · cos Δ + a[i−1] · ω[i−1] · sin Δ
+  ```
+
+- **Moves.** Same as before: 0.8 m steps, and the steering changes by at most 20° a step.
+- **Collisions.** Every 5 cm it checks the truck, every trailer and every drawbar against the racks, with 4 cm to spare. It also checks bodies further apart in the train against each other.
+- **Guide.** The distance-to-go estimate charges extra close to racks. A long train needs the wide line, and the plain shortest path hugs the corner.
+- **Saying no.** If the search runs out of moves it answers "no route". If it reaches its step limit it answers "gave up". It never runs forever.
+
+```bash
+pip install -r ci/requirements-tow-train.txt
+python -m pytest tests                     # formulas, planner, browser code, README
+python examples/limits.py --trailers 2     # measure one trailer count
+python -m http.server -d playground        # the page, at http://localhost:8000
+```
+
+```python
+from Sharath.tow_train import Train, plan
+from Sharath.tow_train.worlds import corner
+
+train = Train.standard(3)
+p = plan(train, corner(train, 2.8))
+print(p.status, p.length)                  # p.route is rows of [curvature, length]
+```
+
+The page runs a JavaScript port of the same search, [`playground/towtrain.js`](playground/towtrain.js), in a web worker. A test runs both and compares them.
+
+---
+
 <p align="center"><img src="assets/banner.svg" width="100%" alt="Path Planning for Autonomous Vehicles: Drivable paths for a car-like robot: Hybrid A*, RRT*, Dubins"></p>
 
 <p align="center"><a href="https://github.com/sharathsrini/Path-Planning-For-Autonomous-Vehicles/actions/workflows/run.yml"><img src="https://github.com/sharathsrini/Path-Planning-For-Autonomous-Vehicles/actions/workflows/run.yml/badge.svg" alt="Run the Hybrid A* planner"></a></p>
@@ -37,6 +89,9 @@ Every scenario in [`results/`](results) has three plots: the path, the steering 
 | File | What it does |
 |---|---|
 | [`Sharath/local_planner.py`](Sharath/local_planner.py) | Hybrid A* on an occupancy grid with a bicycle model |
+| [`Sharath/tow_train/`](Sharath/tow_train) | The same search for a truck with trailers |
+| [`playground/`](playground) | The browser page: plain JavaScript, no build step |
+| [`examples/limits.py`](examples/limits.py) | Measures where the tow-train planner breaks |
 | [`Sharath/rrt_star.py`](Sharath/rrt_star.py) | RRT*: random sampling that rewires toward shorter paths |
 | [`Sharath/dubins_path.py`](Sharath/dubins_path.py) | Shortest forward-only path between two poses with a turning radius |
 | [`Sharath/pure_pursuit.py`](Sharath/pure_pursuit.py) | Path follower that steers toward a look-ahead point |
