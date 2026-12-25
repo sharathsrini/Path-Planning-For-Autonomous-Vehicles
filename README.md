@@ -186,6 +186,10 @@ The grid, start and goal are set at the top of the script. The Frenet and spline
 
 [Experiments](https://github.com/sharathsrini/Expirements) holds the earlier drafts of these planners; [results](https://github.com/sharathsrini/results) runs the hybrid A* inside ROS on a simulated car.
 
+### Licence
+
+[MIT](LICENSE). Parts follow [PythonRobotics](https://github.com/AtsushiSakai/PythonRobotics), which is also MIT.
+
 ---
 
 <sub>By <a href="https://github.com/sharathsrini">Sharath Srinivasan</a> · more work at <a href="https://sharathsrini.github.io">sharathsrini.github.io</a></sub>
