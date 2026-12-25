@@ -193,16 +193,23 @@ async function fitTab(page, name, shot) {
 async function phoneTouch(page) {
   // A finger on the floor drives the truck and does not scroll the page.
   await page.click('#reset');
-  const [x, y] = await onCanvas(page, 1.45, 11.5);
+  await page.evaluate(() => window.scrollTo(0, 0));
   const cdp = await page.context().newCDPSession(page);
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
-  for (let i = 1; i <= 10; i++) {
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + i, y: y - i }] });
-    await wait(80);
-  }
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  const drag = async (x, y) => {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+    for (let i = 1; i <= 12; i++) {
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y - 15 * i }] });
+      await wait(60);
+    }
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await wait(400);
+  };
+  const scrolled = () => page.evaluate(() => window.scrollY);
+  await drag(...await onCanvas(page, 1.45, 5));
   assert.ok((await peek(page)).dist > 0.5, 'touch did not drive the truck');
-  assert.equal(await page.evaluate(() => window.scrollY), 0, 'dragging on the floor scrolled the page');
+  assert.equal(await scrolled(), 0, 'dragging on the floor scrolled the page');
+  await drag(200, 780);
+  assert.ok(await scrolled() > 50, 'dragging on the panel should scroll the page');
   // The drawing stays in view while the controls scroll.
   await page.evaluate(() => window.scrollTo(0, 400));
   assert.equal(await page.evaluate(() => Math.round(document.querySelector('.stage').getBoundingClientRect().top)), 0);
